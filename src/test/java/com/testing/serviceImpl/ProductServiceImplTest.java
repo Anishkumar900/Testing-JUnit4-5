@@ -1,36 +1,73 @@
 package com.testing.serviceImpl;
 
-import org.junit.jupiter.api.*;
+import com.testing.entity.Product;
+import com.testing.repojectory.ProductRepository;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 public class ProductServiceImplTest {
 
-    @BeforeAll
-    public static void init(){
-        System.out.println("This function is beforeAll");
-    }
+    @Mock
+    private ProductRepository productRepository;
+
+    @InjectMocks
+    private ProductServiceImpl productService;
+
+
 
     @BeforeEach
-    public void beforeAllFunction(){
-        System.out.println("This function is BeforeEach");
-    }
+    public void beforeEach(){
 
-    @AfterEach
-    public  void afterEachFunction(){
-        System.out.println("This function is afterEach");
     }
 
     @Test
-    public void addNumberTest(){
+    @DisplayName("create product!")
+    void createProductTest(){
+        Product product=new Product();
+        product.setId(1L);
+        product.setProductName("Laptop");
+        product.setDescription("Dell Laptop");
+        product.setPrice(50000.0f);
+        when(productRepository.save(product)).thenReturn(product);
 
-        ProductServiceImpl productService = new ProductServiceImpl();
-        int result =productService.addNumber(12,2);
-        int except = 14;
+        Product saveProduct = productService.createProduct(product);
+        assertNotNull(saveProduct);
+        assertEquals("Laptop", saveProduct.getProductName());
+        assertEquals(50000.0, saveProduct.getPrice());
 
-        Assertions.assertEquals(except,result);
+        verify(productRepository,times(1)).save(product);
     }
 
-    @AfterAll
-    public static void afterAll(){
-        System.out.println("This function is afterAll");
+
+    @Test
+    public void getProductTest(){
+        Product product = new Product();
+        product.setId(2L);
+        product.setProductName("Mobile");
+        product.setPrice(20000.0f);
+
+        when(productRepository.findById(product.getId())).thenReturn(Optional.of(product));
+
+        Product result = productService.getProduct(1L);
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Mobile", result.getProductName());
+
+        verify(productRepository, times(1))
+                .findById(1L);
     }
+
 }
